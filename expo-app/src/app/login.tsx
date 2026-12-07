@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Redirect, router } from "expo-router";
 import * as Haptics from "expo-haptics";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { Linking, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSession } from "@/auth/use-session";
 import { DrawnButton } from "@/components/drawn-button";
 import { LoadingState } from "@/components/feedback";
@@ -123,6 +123,18 @@ export default function LoginRoute() {
           onPress={enterAsGuest}
         />
       </View>
+      <Text style={styles.notice}>
+        KOPIA is unofficial and not run by Constructor University or SECANDA. Your CampusNet password goes to the KOPIA
+        server, which signs in to CampusNet for you, and is stored there encrypted for up to 180 days so you stay signed
+        in.{" "}
+        <Text
+          accessibilityRole="link"
+          onPress={() => void Linking.openURL("https://kopia.ink/privacy")}
+          style={styles.noticeLink}
+        >
+          Privacy policy
+        </Text>
+      </Text>
     </PaperScreen>
   );
 }
@@ -135,4 +147,6 @@ const styles = StyleSheet.create({
   form: { gap: 16 },
   actions: { gap: 4 },
   error: { color: colors.error, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
+  notice: { color: colors.muted, fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 18 },
+  noticeLink: { color: colors.blue, textDecorationLine: "underline" },
 });

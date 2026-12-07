@@ -46,6 +46,13 @@ export default function LinkWalletRoute() {
         KOPIA needs your SECANDA account for the printer balance, transactions and Scan & pay. Dining funds are
         separate.
       </Text>
+      <Text
+        selectable
+        style={{ color: colors.muted, fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 20, marginTop: 10 }}
+      >
+        Linking lets the KOPIA server act on your SECANDA wallet: show your balance and history, pay at terminals you
+        scan and carry out balance shares you create. Unlink at any time to revoke KOPIA's access.
+      </Text>
 
       <View style={{ marginTop: 30 }}>
         <SketchField
