@@ -29,17 +29,21 @@
     <main>
       <div class="brand"><span class="dot" aria-hidden="true"></span> KOPIA</div>
       <h1>Privacy Policy</h1>
-      <p class="updated">Last updated: 26 November 2026</p>
+      <p class="updated">Last updated: 7 December 2026</p>
 
       <p>This Privacy Policy explains how KOPIA (the “App”, “we”, “us”) handles personal and sensitive data when you use the KOPIA student app and its services. It applies to the KOPIA app published under the name KOPIA and to <strong>kopia.ink</strong>.</p>
+
+      <h2>Who is responsible</h2>
+      <p>The controller responsible for KOPIA under the GDPR is Vladimir Lezhnev. Contact: <a href="mailto:thesplatjov+kopia@gmail.com">thesplatjov+kopia@gmail.com</a>.</p>
 
       <h2>1. Data we process</h2>
       <p>Depending on the features you use, KOPIA processes the following categories of data:</p>
       <ul>
-        <li><strong>CampusNet and Moodle:</strong> your CampusNet username, password, profile and session data, plus the schedule, course, exam, result and assignment information needed to provide the features you request. KOPIA stores CampusNet credentials encrypted so that it can restore access and sign in to the university's Moodle service when you use Homework.</li>
+        <li><strong>CampusNet and Moodle:</strong> your CampusNet username, password, profile and session data, plus the schedule, course, exam, result and assignment information needed to provide the features you request. KOPIA stores CampusNet credentials encrypted on its server so that it can restore access when the CampusNet session expires and sign in to the university's Moodle service when you use Homework.</li>
+        <li><strong>Background activity:</strong> while you are signed in, the KOPIA server signs in to CampusNet on your behalf about every 30 minutes to check for newly published grades, so it can notify you. While your SECANDA wallet is linked, the server renews its SECANDA authorization when it is about to expire, so wallet features keep working without a new sign-in. This background activity does not count as use: it does not extend how long your sign-in or wallet link is kept. Nothing is paid without a terminal code you scanned, a payment request you approved, or a balance share you created.</li>
         <li><strong>Microsoft Teams:</strong> when this integration is available and you choose to connect it, KOPIA processes Teams authorization data and assignments.</li>
-        <li><strong>SECANDA and payment data:</strong> your SECANDA account identity, email address, authorization, card and wallet information, balances, transaction and receipt details, payment requests, balance-sharing records and payment QR data. KOPIA and SECANDA use the payment code to perform the requested operation.</li>
-        <li><strong>Content you choose to post:</strong> chat messages, confessions, votes, community events and your chosen profile name. Chat messages and community events are stored with their author. Confession posts have no author field. For signed-in votes, KOPIA uses a different pseudonym for each confession and can recompute it using the account ID and a server-held key. Your campus-card photo is stored on your device.</li>
+        <li><strong>SECANDA and payment data:</strong> your SECANDA account identity, email address, authorization, card and wallet information, balances, transaction and receipt details, payment requests, balance-sharing records and payment QR data. KOPIA and SECANDA use the payment code to perform the requested operation. When you link a wallet, other KOPIA users with a linked wallet can see your name and a partly hidden email address, so they can send you payment requests or balance shares. This entry stays after you unlink, marked as not connected, so balance shares between you still resolve; write to the privacy contact below to have it removed.</li>
+        <li><strong>Content you choose to post:</strong> chat messages, confessions, votes, community events and your chosen profile name. Chat messages and community events are stored with their author and show your display name: your chosen profile name, or otherwise the name from CampusNet or SECANDA. Set a chosen name in personal settings if you do not want your real name shown. Confession posts have no author field. For signed-in votes, KOPIA uses a different pseudonym for each confession and can recompute it using the account ID and a server-held key. Your campus-card photo is stored on your device.</li>
         <li><strong>Device and service data:</strong> app and operating-system version, device characteristics, push-notification token (only when notifications are enabled), session identifiers, IP address and standard HTTPS access-log data.</li>
         <li><strong>Diagnostics:</strong> KOPIA can send app-event logs, crash details, and network or service failure information after authentication. The service can associate these reports with your CampusNet or SECANDA account. App logs are designed to redact passwords, cookies, authorization values, session tokens and payment codes before upload. Server-side audit records can include encrypted excerpts of provider responses to investigate service failures.</li>
       </ul>
@@ -51,6 +55,7 @@
         <li>To operate notifications that you enable, prevent misuse, secure the service, and troubleshoot faults.</li>
         <li>To provide community features and display content you choose to publish.</li>
       </ul>
+      <p>The legal basis for providing the features you use, including keeping you signed in and carrying out wallet operations, is Art. 6(1)(b) GDPR (performance of our agreement with you). Security, abuse prevention, access logs, diagnostics and Confessions rely on Art. 6(1)(f) GDPR (our legitimate interest in running a secure and working service).</p>
       <p>We do not sell personal data, use advertising SDKs, or use personal data for targeted advertising.</p>
 
       <h2>3. Who receives data</h2>
@@ -59,17 +64,18 @@
         <li><strong>Constructor University systems, including CampusNet and Moodle,</strong> receive the credentials and requests needed to access your academic information and assignments.</li>
         <li><strong>Microsoft</strong> handles Teams sign-in and responds to assignment requests when you connect the integration.</li>
         <li><strong>SECANDA</strong> receives the information necessary to link your wallet, show card and payment information, and carry out a payment you request. SECANDA processes data under its own terms and privacy information.</li>
-        <li><strong>Apple and Google push-notification services</strong> receive a device token and the minimal notification payload needed to deliver an alert, when notifications are enabled.</li>
+        <li><strong>Apple's push-notification service</strong> receives a device token and the minimal notification payload needed to deliver an alert, when notifications are enabled on iOS. Apple may process this data in the United States; Apple is certified under the EU–U.S. Data Privacy Framework. The Android app does not use push notifications.</li>
         <li><strong>Our hosting and security providers</strong> process encrypted traffic, server storage and standard technical logs solely to host and protect KOPIA.</li>
       </ul>
 
       <h2>4. Retention and deletion</h2>
       <ul>
-        <li>KOPIA keeps encrypted CampusNet credentials with active sessions so they can reconnect. Selecting Disconnect CampusNet clears this device's sign-in and local academic and chat caches. When the logout request reaches the server, it removes that session and its credentials. The server also periodically removes expired CampusNet sessions. Selecting Unlink SECANDA removes the linked wallet session. Where available, you can disconnect Teams from Homework.</li>
-        <li>Diagnostic reports and service audit records have a <strong>seven-day</strong> retention period. Infrastructure access logs follow the retention settings of the service that processed the request.</li>
+        <li>KOPIA keeps encrypted CampusNet credentials with each active session for up to <strong>180 days</strong> after that session was last used. Selecting Disconnect CampusNet clears this device's sign-in and local academic and chat caches. When the logout request reaches the server, it removes that session and its credentials. Sessions on your other devices stay signed in until you sign out there or they expire. The server periodically removes expired sessions together with their credentials. Selecting Unlink SECANDA removes the wallet link and its stored SECANDA credentials on all your devices and revokes KOPIA's SECANDA authorization. A wallet link that has not been used for 180 days expires, and its stored credentials are deleted. Where available, you can disconnect Teams from Homework.</li>
+        <li>Diagnostic reports and service audit records have a <strong>seven-day</strong> retention period. Server access logs, which include IP addresses, are kept for up to <strong>14 days</strong>. Confessions requests are not written to the access log or to audit records.</li>
+        <li>Confessions token issuance and single-use records are deleted after the day they belong to (Europe/Warsaw time).</li>
         <li>KOPIA keeps profile, community and wallet activity records to operate those features, subject to removal or a verified deletion request. Device backups and copies exported to your calendar are managed through your device settings.</li>
       </ul>
-      <p>To request access to, correction of, or deletion of your KOPIA account and associated server-side data, email <a href="mailto:privacy@kopia.ink">privacy@kopia.ink</a>. Include the account identifier you would like us to verify. KOPIA may need to confirm your identity before acting on the request. Data may be retained to the extent needed for security, fraud prevention or legal obligations. Constructor University, Microsoft and SECANDA manage their own account records.</p>
+      <p>To request access to, correction of, or deletion of your KOPIA account and associated server-side data, email <a href="mailto:thesplatjov+kopia@gmail.com">thesplatjov+kopia@gmail.com</a>. Include the account identifier you would like us to verify. KOPIA may need to confirm your identity before acting on the request. Data may be retained to the extent needed for security, fraud prevention or legal obligations. Constructor University, Microsoft and SECANDA manage their own account records.</p>
 
       <h2>5. Security</h2>
       <p>KOPIA uses HTTPS for data in transit. Sensitive server-side session and diagnostic records are encrypted at rest. No method of transmission or storage is completely secure, but we apply reasonable technical and organisational measures designed to protect the data we process.</p>
@@ -83,10 +89,14 @@
         <li>You can disconnect CampusNet or SECANDA in the App at any time.</li>
       </ul>
 
-      <h2>7. Changes and contact</h2>
-      <p>We may update this Policy when KOPIA changes. We will publish the revised version here and update the date above. For privacy questions, contact <a href="mailto:privacy@kopia.ink">privacy@kopia.ink</a>.</p>
+      <h2>7. Your rights</h2>
+      <p>You have the right to access your data (Art. 15 GDPR), to have it corrected (Art. 16) or erased (Art. 17), to restrict its processing (Art. 18), to receive it in a portable format (Art. 20) and to object to processing based on legitimate interests (Art. 21). Write to <a href="mailto:thesplatjov+kopia@gmail.com">thesplatjov+kopia@gmail.com</a> to use these rights. You can also lodge a complaint with a data protection supervisory authority, in particular in the EU member state where you live or work (Art. 77 GDPR).</p>
+      <p>Using KOPIA is voluntary. Campus events, dining, transit and the academic calendar work without an account. CampusNet credentials are needed only for academic features, and a SECANDA link only for wallet features. KOPIA does not make automated decisions within the meaning of Art. 22 GDPR.</p>
 
-      <div class="card"><strong>Privacy contact</strong><br><a href="mailto:privacy@kopia.ink">privacy@kopia.ink</a><br>KOPIA student app · <a href="https://kopia.ink/">kopia.ink</a></div>
+      <h2>8. Changes and contact</h2>
+      <p>We may update this Policy when KOPIA changes. We will publish the revised version here and update the date above. For privacy questions, contact <a href="mailto:thesplatjov+kopia@gmail.com">thesplatjov+kopia@gmail.com</a>.</p>
+
+      <div class="card"><strong>Privacy contact</strong><br><a href="mailto:thesplatjov+kopia@gmail.com">thesplatjov+kopia@gmail.com</a><br>KOPIA student app · <a href="https://kopia.ink/">kopia.ink</a></div>
       <footer><a href="/support/">KOPIA Support</a></footer>
     </main>
   </body>
