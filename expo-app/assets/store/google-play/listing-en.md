@@ -2,11 +2,13 @@
 
 ## Short description
 
-KOPIA: campus card, QR payments, study tools, events, and student chat.
+Unofficial campus app: card, QR payments, study tools, events and student chat.
 
 ## Full description
 
-KOPIA brings essential university life tools together in one app.
+KOPIA brings essential university life tools for Constructor University students together in one app.
+
+KOPIA is an unofficial app. It is not affiliated with, endorsed or supported by Constructor University or SECANDA; their names are used only to describe compatibility. The official campus app is published by SECANDA.
 
 Pay on campus by scanning a terminal QR code, checking the amount at the till, and confirming the operation through your connected SECANDA wallet. For the printer wallet, you can view known transactions and share one-time or time-limited payment access with someone you trust.
 

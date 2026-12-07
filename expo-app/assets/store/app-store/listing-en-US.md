@@ -24,6 +24,8 @@ KOPIA is an independent campus companion for students at Constructor University 
 
 The printer wallet and the university meal plan are separate. CampusNet features require an existing university account. Wallet and payment features require an eligible SECANDA account.
 
+KOPIA is an unofficial app. It is not affiliated with, endorsed or supported by Constructor University or SECANDA; their names are used only to describe compatibility. The official campus app is published by SECANDA.
+
 ## Keywords
 
 university,student,bremen,constructor,timetable,mensa,events,campusnet,secanda,rs1
