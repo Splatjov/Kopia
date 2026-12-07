@@ -7,7 +7,7 @@ KOPIA handles university credentials, upstream sessions and payments, so securit
 Please do **not** open a public issue. Instead, report it privately:
 
 - through GitHub's **Report a vulnerability** button on this repository's Security tab, or
-- by email to [privacy@kopia.ink](mailto:privacy@kopia.ink?subject=KOPIA%20security%20report).
+- by email to [thesplatjov+kopia@gmail.com](mailto:thesplatjov+kopia@gmail.com?subject=KOPIA%20security%20report).
 
 Include the affected component (`expo-app` or `campusnet-service`), steps to reproduce and the impact you expect. Do not include real credentials or other people's data; describe them instead.
 
