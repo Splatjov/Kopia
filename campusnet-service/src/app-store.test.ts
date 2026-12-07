@@ -657,3 +657,147 @@ test("SECANDA rotation reaches all devices and stale device writes cannot restor
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test("background renewal does not extend sessions; only use does", () => {
+  const directory = mkdtempSync(join(tmpdir(), "campusplus-background-expiry-"));
+  try {
+    const path = join(directory, "test.sqlite");
+    const store = new AppStore(path, "a secure test secret that is at least thirty two characters long");
+    const campus = store.createSession(
+      "student",
+      "Student",
+      {
+        cookieJar: {
+          version: "tough-cookie@6.0.0",
+          storeType: "MemoryCookieStore",
+          rejectPublicSuffixes: true,
+          enableLooseMode: false,
+          prefixSecurity: "silent",
+          cookies: [],
+        },
+        rootUrl: "https://campusnet.constructor.university/start",
+        issuedAt: Date.now(),
+        username: "student",
+      },
+      "secret-password",
+    );
+    const owner = { id: "secanda-1", email: "wallet@example.test", fullName: "Student" };
+    const wallet = store.createWalletSession({ user: owner }, campus.userId);
+    const db = new DatabaseSync(path);
+    // Both sessions were last used long ago and expire within the hour.
+    const soon = Date.now() + 60 * 60_000;
+    db.prepare("UPDATE sessions SET expires_at = ?").run(soon);
+    db.prepare("UPDATE wallet_sessions SET expires_at = ?").run(soon);
+    const campusHash = (db.prepare("SELECT token_hash FROM sessions").get() as { token_hash: string }).token_hash;
+    const expiries = () => ({
+      campus: (db.prepare("SELECT expires_at FROM sessions").get() as { expires_at: number }).expires_at,
+      wallet: (db.prepare("SELECT expires_at FROM wallet_sessions").get() as { expires_at: number }).expires_at,
+    });
+
+    store.updateCampusNetByHash(campusHash, campus.campusNet);
+    store.updateWalletSessionByHash(wallet.tokenHash, { user: owner, accessToken: "renewed" }, { extendExpiry: false });
+    assert.deepEqual(expiries(), { campus: soon, wallet: soon });
+
+    store.updateWalletSessionByHash(wallet.tokenHash, { user: owner, accessToken: "used" });
+    store.updateCampusNet(campus.token, campus.campusNet);
+    const used = expiries();
+    assert.ok(used.campus > Date.now() + 179 * 24 * 60 * 60_000);
+    assert.ok(used.wallet > Date.now() + 179 * 24 * 60 * 60_000);
+    db.close();
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("unlinking removes every wallet session and the saved link but keeps the directory entry", () => {
+  const store = new AppStore(":memory:", "a secure test secret with at least thirty two characters");
+  const campus = store.createSession("student", "Student", {
+    cookieJar: {
+      version: "tough-cookie@6.0.0",
+      storeType: "MemoryCookieStore",
+      rejectPublicSuffixes: true,
+      enableLooseMode: true,
+      prefixSecurity: "silent",
+      cookies: [],
+    },
+    rootUrl: "https://campusnet.constructor.university/start",
+    issuedAt: Date.now(),
+    username: "student",
+  });
+  const person = { id: "secanda-1", email: "wallet@example.test", fullName: "Student" };
+  const other = { id: "secanda-2", email: "other@example.test", fullName: "Other" };
+  const phone = store.createWalletSession({ user: person }, campus.userId);
+  const laptop = store.createWalletSession({ user: person }, campus.userId);
+  const otherWallet = store.createWalletSession({ user: other });
+
+  store.unlinkWallet(person.id);
+
+  assert.equal(store.walletSession(phone.token), null);
+  assert.equal(store.walletSession(laptop.token), null);
+  assert.equal(store.walletSessionForAppUser(campus.userId), null);
+  assert.notEqual(store.walletSession(otherWallet.token), null);
+  assert.deepEqual(
+    store.walletFriends(other.id).map((friend) => [friend.id, friend.connected]),
+    [[person.id, false]],
+  );
+});
+
+test("a wallet link whose sessions have all expired is pruned with its credentials", () => {
+  const directory = mkdtempSync(join(tmpdir(), "campusplus-wallet-prune-"));
+  try {
+    const path = join(directory, "test.sqlite");
+    const store = new AppStore(path, "a secure test secret that is at least thirty two characters long");
+    const campus = store.createSession("student", "Student", {
+      cookieJar: {
+        version: "tough-cookie@6.0.0",
+        storeType: "MemoryCookieStore",
+        rejectPublicSuffixes: true,
+        enableLooseMode: true,
+        prefixSecurity: "silent",
+        cookies: [],
+      },
+      rootUrl: "https://campusnet.constructor.university/start",
+      issuedAt: Date.now(),
+      username: "student",
+    });
+    const kept = store.createSession("kept", "Kept", {
+      cookieJar: {
+        version: "tough-cookie@6.0.0",
+        storeType: "MemoryCookieStore",
+        rejectPublicSuffixes: true,
+        enableLooseMode: true,
+        prefixSecurity: "silent",
+        cookies: [],
+      },
+      rootUrl: "https://campusnet.constructor.university/start",
+      issuedAt: Date.now(),
+      username: "kept",
+    });
+    store.createWalletSession({ user: { id: "stale", email: "stale@example.test", fullName: "Stale" } }, campus.userId);
+    store.createWalletSession({ user: { id: "live", email: "live@example.test", fullName: "Live" } }, kept.userId);
+    const db = new DatabaseSync(path);
+    db.prepare("UPDATE wallet_sessions SET expires_at = ? WHERE secanda_user_id = 'stale'").run(Date.now() - 1);
+
+    store.pruneExpiredWalletLinks();
+
+    assert.deepEqual(
+      db
+        .prepare("SELECT secanda_user_id AS id FROM secanda_links ORDER BY id")
+        .all()
+        .map((row) => row.id),
+      ["live"],
+    );
+    assert.deepEqual(
+      db
+        .prepare("SELECT secanda_user_id AS id FROM wallet_sessions ORDER BY id")
+        .all()
+        .map((row) => row.id),
+      ["live"],
+    );
+    assert.equal(store.walletSessionForAppUser(campus.userId), null);
+    assert.equal(store.walletSessionForAppUser(kept.userId)?.secanda.user.id, "live");
+    db.close();
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

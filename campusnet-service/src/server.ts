@@ -172,6 +172,7 @@ const databasePath = process.env.CAMPUSPLUS_DATABASE_PATH ?? "./data/campusplus.
 export const store = new AppStore(databasePath, sessionSecret, previousSessionSecrets);
 const confessionTokens = new ConfessionTokens(store, "confessions.kopia");
 store.pruneExpiredCampusSessions();
+store.pruneExpiredWalletLinks();
 store.pruneDiagnostics();
 const retainedAuditEvents = store.pruneAuditEvents();
 if (retainedAuditEvents > 0) console.info(`Audit retention removed ${retainedAuditEvents} expired events at startup.`);
@@ -181,6 +182,7 @@ const diagnosticRetentionTimer = setInterval(
     try {
       store.pruneAuditEvents();
       store.pruneExpiredCampusSessions();
+      store.pruneExpiredWalletLinks();
     } catch (error) {
       console.error("Audit retention cleanup failed.", error);
     }
@@ -511,7 +513,7 @@ app.get("/v1/secanda/payments/:id/detail", async (context) => {
 
 app.delete("/v1/secanda/session", async (context) => {
   const walletSession = await requireFreshWalletSession(context);
-  store.deleteWalletSession(walletSession.token);
+  store.unlinkWallet(walletSession.secanda.user.id);
   await revokeSecanda(walletSession.secanda);
   return context.body(null, 204);
 });
@@ -1197,7 +1199,9 @@ async function freshWalletSessionForUser(secandaUserId: string) {
     const latest = store.walletSessionForUser<SecandaTokens>(secandaUserId);
     if (!latest) throw new SessionExpiredError("The balance owner must reconnect SECANDA.");
     const active = await refreshStoredSecanda(latest.secanda);
-    store.updateWalletSessionByHash(latest.tokenHash, active);
+    // Renewal alone is not use. A balance-share payment extends the owner's link
+    // afterwards in executeBalanceSharePayment.
+    store.updateWalletSessionByHash(latest.tokenHash, active, { extendExpiry: false });
   });
   const current = store.walletSessionForUser<SecandaTokens>(secandaUserId);
   if (!current) throw new SessionExpiredError("The balance owner must reconnect SECANDA.");

@@ -789,6 +789,27 @@ export class AppStore {
     this.db.prepare("DELETE FROM sessions WHERE expires_at < ?").run(now);
   }
 
+  // A wallet link lives as long as one of its wallet sessions: once the last one has
+  // gone unused for 180 days, the saved SECANDA credentials go too. The wallet directory
+  // entry (wallet_people) stays so existing balance shares still resolve.
+  pruneExpiredWalletLinks(now = Date.now()): void {
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      this.db.prepare("DELETE FROM wallet_sessions WHERE expires_at < ?").run(now);
+      this.db
+        .prepare(
+          `DELETE FROM secanda_links WHERE NOT EXISTS (
+            SELECT 1 FROM wallet_sessions s WHERE s.secanda_user_id = secanda_links.secanda_user_id
+          )`,
+        )
+        .run();
+      this.db.exec("COMMIT");
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+
   sessionByHash(hash: string): (StoredSession & { userId: string }) | null {
     const row = this.db
       .prepare(
@@ -816,12 +837,13 @@ export class AppStore {
       : null;
   }
 
+  // Background work (the grade check) saves renewed CampusNet cookies here. It must not
+  // extend the session: only the user's own requests count as use, so stored credentials
+  // still expire 180 days after the app was last used.
   updateCampusNetByHash(hash: string, payload: SessionPayload): void {
     const now = Date.now();
     const secret = this.box.seal({ ...payload, issuedAt: now });
-    this.db
-      .prepare("UPDATE sessions SET campusnet_secret=?, updated_at=?, expires_at=? WHERE token_hash=?")
-      .run(secret, now, now + SESSION_TTL_MS, hash);
+    this.db.prepare("UPDATE sessions SET campusnet_secret=?, updated_at=? WHERE token_hash=?").run(secret, now, hash);
   }
 
   moodleSession(userId: string): MoodleSessionPayload | null {
@@ -1522,7 +1544,7 @@ export class AppStore {
   // Persists a re-synced SecandaTokens (fresh access/refresh tokens and the confirmed
   // fullName) to secanda_links and to every wallet_sessions row still attached to this
   // app user, so a stale duplicate row (see walletSessionForAppUser) can't resurface the
-  // old name later.
+  // old name later. An operator script calls this, so it leaves each session's expiry alone.
   resyncSecandaLink<T extends { user: { id: string; email: string; fullName: string } }>(
     userId: string,
     secanda: T,
@@ -1533,10 +1555,8 @@ export class AppStore {
       .prepare("SELECT token_hash FROM wallet_sessions WHERE app_user_id=?")
       .all(userId) as Array<{ token_hash: string }>) {
       this.db
-        .prepare(
-          "UPDATE wallet_sessions SET secanda_secret=?,secanda_name=?,updated_at=?,expires_at=? WHERE token_hash=?",
-        )
-        .run(this.box.seal(secanda), secanda.user.fullName, now, now + SESSION_TTL_MS, row.token_hash);
+        .prepare("UPDATE wallet_sessions SET secanda_secret=?,secanda_name=?,updated_at=? WHERE token_hash=?")
+        .run(this.box.seal(secanda), secanda.user.fullName, now, row.token_hash);
     }
   }
 
@@ -1619,9 +1639,13 @@ export class AppStore {
       : null;
   }
 
+  // Saves rotated SECANDA credentials on every live session of the account. Pass
+  // extendExpiry: false from background renewal, which is not use of the wallet, so an
+  // unused link still expires 180 days after it was last used.
   updateWalletSessionByHash<T extends { user: { id: string; email: string; fullName: string } }>(
     hash: string,
     secanda: T,
+    { extendExpiry = true }: { extendExpiry?: boolean } = {},
   ): void {
     const row = this.db.prepare("SELECT secanda_user_id FROM wallet_sessions WHERE token_hash=?").get(hash) as
       { secanda_user_id: string } | undefined;
@@ -1634,7 +1658,8 @@ export class AppStore {
     try {
       this.db
         .prepare(
-          `UPDATE wallet_sessions SET secanda_secret=?,secanda_name=?,secanda_email=?,updated_at=?,expires_at=?
+          `UPDATE wallet_sessions SET secanda_secret=?,secanda_name=?,secanda_email=?,updated_at=?,
+          expires_at=CASE WHEN ? THEN ? ELSE expires_at END
         WHERE secanda_user_id=? AND expires_at>?`,
         )
         .run(
@@ -1642,6 +1667,7 @@ export class AppStore {
           active.user.fullName,
           active.user.email.toLowerCase(),
           now,
+          extendExpiry ? 1 : 0,
           now + SESSION_TTL_MS,
           active.user.id,
           now,
@@ -1701,6 +1727,22 @@ export class AppStore {
 
   deleteWalletSession(token: string): void {
     this.db.prepare("DELETE FROM wallet_sessions WHERE token_hash = ?").run(tokenHash(token));
+  }
+
+  // Unlinking revokes the account's SECANDA authorization, which all its devices share,
+  // so remove every wallet session of the account and its saved link. Otherwise the next
+  // sign-in would restore the link from secanda_links with revoked credentials. The
+  // wallet directory entry (wallet_people) stays so existing balance shares still resolve.
+  unlinkWallet(secandaUserId: string): void {
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      this.db.prepare("DELETE FROM wallet_sessions WHERE secanda_user_id = ?").run(secandaUserId);
+      this.db.prepare("DELETE FROM secanda_links WHERE secanda_user_id = ?").run(secandaUserId);
+      this.db.exec("COMMIT");
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
   }
 
   walletFriends(currentSecandaUserId: string): WalletFriend[] {
